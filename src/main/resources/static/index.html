@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="2Care.AI - Real-Time Multilingual Voice AI Agent for Clinical Appointment Booking">
+    <title>2Care.AI - Voice Health Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x1F3E5;</text></svg>">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav id="top-nav">
+        <div class="nav-brand" id="nav-brand-home" style="cursor:pointer;" title="Go to Home">
+            <div class="brand-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <circle cx="14" cy="14" r="13" stroke="url(#grad1)" stroke-width="2"/>
+                    <path d="M14 7v14M7 14h14" stroke="url(#grad1)" stroke-width="2.5" stroke-linecap="round"/>
+                    <defs><linearGradient id="grad1" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#06d6a0"/><stop offset="1" stop-color="#118ab2"/></linearGradient></defs>
+                </svg>
+            </div>
+            <span class="brand-text">2Care<span class="brand-ai">.AI</span></span>
+        </div>
+        <div class="nav-status">
+            <div id="connection-indicator" class="status-dot offline"></div>
+            <span id="connection-text">Disconnected</span>
+        </div>
+        <div class="nav-actions">
+            <button id="btn-tab-voice" class="nav-tab active" data-tab="voice">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                Voice Agent
+            </button>
+            <button id="btn-tab-dashboard" class="nav-tab" data-tab="dashboard">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                Dashboard
+            </button>
+            <button id="btn-tab-campaigns" class="nav-tab" data-tab="campaigns">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg>
+                Campaigns
+            </button>
+        </div>
+    </nav>
+
+    <!-- Voice Agent Panel -->
+    <main id="panel-voice" class="panel active">
+        <div class="voice-layout">
+            <aside class="voice-controls">
+                <div class="card glass">
+                    <h3>Patient</h3>
+                    <div class="form-group">
+                        <label for="patient-select">Select Patient</label>
+                        <select id="patient-select">
+                            <option value="">-- New Patient --</option>
+                        </select>
+                    </div>
+                    <div id="patient-info" class="patient-info hidden">
+                        <div class="info-row"><span class="info-label">Name</span><span id="p-name" class="info-value"></span></div>
+                        <div class="info-row"><span class="info-label">Phone</span><span id="p-phone" class="info-value"></span></div>
+                        <div class="info-row"><span class="info-label">Language</span><span id="p-lang" class="info-value"></span></div>
+                    </div>
+                </div>
+                <div class="card glass">
+                    <h3>Language</h3>
+                    <div class="language-pills">
+                        <button class="lang-pill active" data-lang="en">English</button>
+                        <button class="lang-pill" data-lang="hi">Hindi</button>
+                        <button class="lang-pill" data-lang="ta">Tamil</button>
+                    </div>
+                </div>
+                <div class="card glass">
+                    <h3>Session</h3>
+                    <button id="btn-start" class="btn btn-primary btn-full">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        Start Session
+                    </button>
+                    <button id="btn-end" class="btn btn-danger btn-full hidden">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                        End Session
+                    </button>
+                    <div id="session-info" class="session-meta hidden" style="display:none !important;">
+                        <span class="meta-label">Session ID:</span>
+                        <span id="session-id" class="meta-value mono">--</span>
+                    </div>
+                </div>
+                <div class="card glass" id="latency-card">
+                    <h3>Last Response Latency</h3>
+                    <div class="latency-display">
+                        <div class="latency-big">
+                            <span id="latency-value">--</span>
+                            <span class="latency-unit">ms</span>
+                        </div>
+                        <div id="latency-badge" class="latency-badge">Target: 450ms</div>
+                    </div>
+                    <div id="latency-stages" class="latency-stages"></div>
+                </div>
+            </aside>
+            <section class="voice-center">
+                <div id="voice-orb-container" class="orb-container">
+                    <div id="voice-orb" class="voice-orb idle">
+                        <div class="orb-ring ring-1"></div>
+                        <div class="orb-ring ring-2"></div>
+                        <div class="orb-ring ring-3"></div>
+                        <div class="orb-core">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                <line x1="12" y1="19" x2="12" y2="23"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <p id="orb-status" class="orb-status">Press Start to begin</p>
+                </div>
+                <div class="mic-controls">
+                    <button id="btn-mic" class="btn-mic disabled" disabled>
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="23"/>
+                            <line x1="8" y1="23" x2="16" y2="23"/>
+                        </svg>
+                    </button>
+                    <button id="btn-interrupt" class="btn-interrupt hidden" title="Interrupt response">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+                        </svg>
+                    </button>
+                </div>
+                <div id="transcript" class="transcript">
+                    <div class="transcript-empty">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                        <p>Start a session to begin your voice conversation</p>
+                    </div>
+                </div>
+                <div class="text-input-area">
+                    <input id="text-input" type="text" placeholder="Type a message or use the mic..." disabled>
+                    <button id="btn-send" class="btn-send" disabled>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Dashboard Panel -->
+    <main id="panel-dashboard" class="panel">
+        <div class="dashboard-grid">
+            <div class="card glass dash-card">
+                <div class="dash-card-header">
+                    <h3>Latency Performance</h3>
+                    <span id="dash-target" class="dash-badge">Target: 450ms</span>
+                </div>
+                <div class="dash-stats">
+                    <div class="stat-item"><span class="stat-value" id="dash-avg">--</span><span class="stat-label">Avg (ms)</span></div>
+                    <div class="stat-item"><span class="stat-value" id="dash-min">--</span><span class="stat-label">Min (ms)</span></div>
+                    <div class="stat-item"><span class="stat-value" id="dash-max">--</span><span class="stat-label">Max (ms)</span></div>
+                    <div class="stat-item"><span class="stat-value" id="dash-p95">--</span><span class="stat-label">P95 (ms)</span></div>
+                    <div class="stat-item"><span class="stat-value" id="dash-met">--</span><span class="stat-label">Target Met %</span></div>
+                    <div class="stat-item"><span class="stat-value" id="dash-count">0</span><span class="stat-label">Total Requests</span></div>
+                </div>
+                <div id="latency-chart" class="latency-chart"></div>
+            </div>
+            <div class="card glass dash-card"><h3>Doctors</h3><div id="doctors-list" class="data-list"></div></div>
+            <div class="card glass dash-card"><h3>Recent Appointments</h3><div id="appointments-list" class="data-list"></div></div>
+            <div class="card glass dash-card"><h3>System Config</h3><div id="system-config" class="config-list"></div></div>
+        </div>
+    </main>
+
+    <!-- Campaigns Panel -->
+    <main id="panel-campaigns" class="panel">
+        <div class="campaigns-layout">
+            <div class="card glass">
+                <h3>Create Campaign</h3>
+                <div class="campaign-actions">
+                    <div class="campaign-type">
+                        <h4>Appointment Reminders</h4>
+                        <p>Remind patients about upcoming appointments</p>
+                        <div class="form-group">
+                            <label for="reminder-days">Days ahead</label>
+                            <input id="reminder-days" type="number" value="1" min="1" max="7">
+                        </div>
+                        <button id="btn-create-reminder" class="btn btn-primary">Create Reminder Campaign</button>
+                    </div>
+                    <div class="campaign-type">
+                        <h4>Follow-up Check-ins</h4>
+                        <p>Check in with patients after their appointments</p>
+                        <div class="form-group">
+                            <label for="followup-days">Days after</label>
+                            <input id="followup-days" type="number" value="7" min="1" max="30">
+                        </div>
+                        <button id="btn-create-followup" class="btn btn-primary">Create Follow-up Campaign</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card glass">
+                <h3>Campaign History</h3>
+                <div id="campaign-list" class="data-list"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
